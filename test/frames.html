@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>多 frame 后台总线运行夹具</title>
+  <style>
+    body { font: 14px/1.6 "Microsoft YaHei", sans-serif; padding: 20px; }
+    iframe { width: 420px; height: 180px; border: 1px solid #cbd5e1; display: block; margin: 12px 0; }
+    #result { white-space: pre-wrap; font-family: Consolas, monospace; margin-top: 16px; }
+    .pass { color: #15803d; }
+    .fail { color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <pre id="result">运行中…</pre>
+  <script>
+    const isChild = location.search === '?child';
+    const frameId = isChild ? 1 : 0;
+    const settings = {
+      apiKey: 'test',
+      hasApiKey: true,
+      autoNext: true,
+      autoAnswer: true,
+      autoSubmit: false,
+      keepAlive: false,
+      pollInterval: 800,
+      selectors: {}
+    };
+
+    // 共享模拟 background 帧总线（挂载在 window.top，覆盖 FRAME_HEARTBEAT / FRAME_CLEAR / GET_FRAME_ACTIVITY / FRAME_LOG / FRAME_DIAG）
+    if (!isChild) {
+      window.__mockBgBus = {
+        frames: new Map(),
+        heartbeats: [],
+        clears: [],
+        forwardedLogs: [],
+        forwardedDiags: [],
+        activityChecks: [],
+        childAiCalls: 0,
+        deliverByFrame: new Map()
+      };
+    }
+
+    const bus = window.top.__mockBgBus;
+    let handleMessage = null;
+    let frame = null;
+    let nextClicks = 0;
+
+    const deliver = (message) =>
+      new Promise((resolve) => {
+        if (!handleMessage) {
+          resolve(undefined);
+          return;
+        }
+        let settled = false;
+        const done = (val) => {
+          if (settled) return;
+          settled = true;
+          resolve(val);
+        };
+        const asyncFlag = handleMessage(message, {}, done);
+        if (!asyncFlag && !settled) done(undefined);
+      });
+
+    bus.deliverByFrame.set(frameId, deliver);
+    window.deliver = deliver;
+
+    window.chrome = {
+      runtime: {
+        id: 'mock-frames-ext-id',
+        onMessage: { addListener: (fn) => { handleMessage = fn; } },
+        async sendMessage(message) {
+          if (message.type === 'GET_SETTINGS') return { ok: true, settings };
+          if (message.type === 'GET_TAB_RUNNING') return { ok: true, on: false };
+          if (message.type === 'GET_PUBLISHED_DISCUSSIONS') return { ok: true, keys: [] };
+
+          if (message.type === 'ASK_AI') {
+            bus.childAiCalls++;
+            // 第 1 次故意返回空答案以触发子帧真实 dumpStructure() -> FRAME_DIAG；第 2 次返回正确答案
+            if (bus.childAiCalls === 1) {
+              return { ok: true, answers: [''] };
+            }
+            return { ok: true, answers: ['欧姆'], reason: '子帧测试答案' };
+          }
+
+          if (message.type === 'FRAME_HEARTBEAT') {
+            const entry = {
+              frameId,
+              busy: !!message.busy,
+              running: !!message.running,
+              hasContent: !!message.hasContent,
+              lastSeen: Date.now()
+            };
+            bus.frames.set(frameId, entry);
+            bus.heartbeats.push(entry);
+            return { ok: true };
+          }
+
+          if (message.type === 'FRAME_CLEAR') {
+            bus.frames.delete(frameId);
+            bus.clears.push(frameId);
+            return { ok: true };
+          }
+
+          if (message.type === 'GET_FRAME_ACTIVITY') {
+            const now = Date.now();
+            const ttl = globalThis.__moocConfig?.FRAME_ACTIVITY_TTL_MS || 30000;
+            const busyFrameIds = [];
+            const knownFrameIds = [];
+            for (const [fid, info] of bus.frames.entries()) {
+              if (now - info.lastSeen > ttl) {
+                bus.frames.delete(fid);
+                continue;
+              }
+              knownFrameIds.push(fid);
+              if (info.busy && fid !== frameId) busyFrameIds.push(fid);
+            }
+            const act = {
+              ok: true,
+              busy: busyFrameIds.length > 0,
+              busyFrameIds,
+              knownFrameIds
+            };
+            bus.activityChecks.push(act);
+            return act;
+          }
+
+          if (message.type === 'FRAME_LOG') {
+            bus.forwardedLogs.push({ frameId, text: message.text, level: message.level });
+            if (frameId !== 0 && bus.deliverByFrame.has(0)) {
+              await bus.deliverByFrame.get(0)({
+                type: 'FRAME_LOG',
+                frameId,
+                text: message.text,
+                level: message.level,
+                ts: message.ts
+              });
+            }
+            return { ok: true };
+          }
+
+          if (message.type === 'FRAME_DIAG') {
+            bus.forwardedDiags.push({ frameId, text: message.text });
+            if (frameId !== 0 && bus.deliverByFrame.has(0)) {
+              await bus.deliverByFrame.get(0)({
+                type: 'FRAME_DIAG',
+                frameId,
+                text: message.text
+              });
+            }
+            return { ok: true };
+          }
+
+          if (message.type === 'SET_TAB_RUNNING') {
+            if (!message.on) {
+              bus.frames.clear();
+            }
+            const command = { type: message.on ? 'START' : 'STOP', reason: message.reason };
+            const targets = [...bus.deliverByFrame.values()];
+            await Promise.all(targets.map((fn) => fn(command)));
+            return { ok: true };
+          }
+
+          return { ok: true };
+        }
+      }
+    };
+
+    if (isChild) {
+      const question = document.createElement('div');
+      question.className = 'u-questionItem';
+      question.innerHTML = '<div class="j-title">电阻的单位是什么？</div><input aria-label="答题位">';
+      document.body.append(question);
+    } else {
+      const next = document.createElement('button');
+      next.type = 'button';
+      next.textContent = '下一节';
+      next.addEventListener('click', () => {
+        nextClicks++;
+        location.hash = 'next';
+        next.remove();
+      });
+      document.body.append(next);
+
+      const waitCond = async (fn, timeout = 12000, step = 120) => {
+        const deadline = Date.now() + timeout;
+        while (Date.now() < deadline) {
+          if (fn()) return true;
+          await new Promise((r) => setTimeout(r, step));
+        }
+        return !!fn();
+      };
+
+      frame = document.createElement('iframe');
+      frame.src = 'frames.html?child';
+      frame.onload = async () => {
+        const shadow = document.getElementById('__mooc_helper_host__').shadowRoot;
+        const run = shadow.getElementById('run');
+        run.click();
+
+        // 1. 等待子帧经历 1 次失败（发 FRAME_DIAG）+ 1 次成功填值（发 FRAME_LOG & FRAME_HEARTBEAT busy=true）
+        await waitCond(() => {
+          const val = frame.contentDocument?.querySelector('input')?.value;
+          return val === '欧姆' && bus.activityChecks.some((a) => a.busy);
+        }, 8000);
+        // 再等 1.2 秒确认顶层持续等待、没有误点下一节
+        await new Promise((r) => setTimeout(r, 1200));
+
+        const doc = frame.contentDocument;
+        const childBlockedAdvance =
+          doc.querySelector('input').value === '欧姆' &&
+          nextClicks === 0 &&
+          bus.heartbeats.some((h) => h.frameId === 1 && h.busy === true) &&
+          bus.activityChecks.some((a) => a.busy === true);
+
+        const logsText = shadow.getElementById('logs')?.textContent || '';
+        const diagText = shadow.getElementById('diag')?.textContent || '';
+        const renderedChildLog = logsText.includes('[子帧]') && bus.forwardedLogs.length > 0;
+        const renderedChildDiag = diagText.includes('[子帧]') && bus.forwardedDiags.length > 0;
+
+        // 2. 验证真实扩展环境下子帧不抢答 GET_STATUS
+        const childStatusReply = await bus.deliverByFrame.get(1)({ type: 'GET_STATUS' });
+        const childIgnoresGetStatus = childStatusReply === undefined;
+
+        // 3. 模拟子帧卸载/清理（触发 FRAME_CLEAR），验证顶层随即放行并点击下一节
+        await bus.deliverByFrame.get(1)({ type: 'STOP', reason: 'child-cleared' });
+        const clearedChild = bus.clears.includes(1) && !bus.frames.has(1);
+        const proceededAfterClear = await waitCond(() => nextClicks === 1, 6000);
+
+        // 4. 停止顶层面板，确认顶层也能干净停止并发送 FRAME_CLEAR
+        if ((await deliver({ type: 'GET_STATUS' }))?.running) {
+          run.click();
+          await new Promise((r) => setTimeout(r, 120));
+        }
+        const topStopped = !(await deliver({ type: 'GET_STATUS' }))?.running && bus.clears.includes(0);
+
+        const results = [
+          [childBlockedAdvance, '子帧经 FRAME_HEARTBEAT 上报繁忙，顶层经 GET_FRAME_ACTIVITY 等待不翻页'],
+          [renderedChildLog, '子帧 FRAME_LOG 经后台转发并在顶层面板以 [子帧] 前缀展示'],
+          [renderedChildDiag, '子帧 FRAME_DIAG 经后台转发并在顶层面板诊断栏展示'],
+          [childIgnoresGetStatus, '扩展环境下子帧不抢答 GET_STATUS'],
+          [clearedChild && proceededAfterClear, '子帧发送 FRAME_CLEAR 后顶层立即放行并点击下一节'],
+          [topStopped, '停止面板时顶层退出运行并发送 FRAME_CLEAR']
+        ];
+        const passed = results.filter(([ok]) => ok).length;
+        const failed = results.length - passed;
+        const out = document.getElementById('result');
+        out.textContent = results
+          .map(([ok, text]) => `${ok ? '✔' : '✘'} ${text}`)
+          .concat('', `合计：${passed} 通过，${failed} 失败`)
+          .join('\n');
+        out.className = failed ? 'fail' : 'pass';
+        out.dataset.done = '1';
+        out.dataset.pass = String(passed);
+        out.dataset.fail = String(failed);
+        window.__harnessDone = true;
+      };
+      document.body.append(frame);
+    }
+  </script>
+  <script src="../shared/config.js"></script>
+  <script src="../content/probe-core.js"></script>
+  <script src="../content/panel-ui.js"></script>
+  <script src="../content/quiz-engine.js"></script>
+  <script src="../content/content.js"></script>
+</body>
+</html>

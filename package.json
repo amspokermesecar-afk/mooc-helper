@@ -1,0 +1,12 @@
+{
+  "name": "mooc-helper",
+  "version": "0.2.0",
+  "private": true,
+  "description": "MOOC 学习助手（Chrome MV3 零构建扩展）",
+  "scripts": {
+    "lint:syntax": "node scripts/run-tests.mjs --syntax-only",
+    "test:unit": "node scripts/run-tests.mjs --unit-only",
+    "test:browser": "node scripts/run-tests.mjs --browser-only",
+    "test": "node scripts/run-tests.mjs"
+  }
+}

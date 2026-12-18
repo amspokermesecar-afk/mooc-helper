@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+dist/
+.claude/
+制作进度.md
+问题说明-第八周作业.md
+

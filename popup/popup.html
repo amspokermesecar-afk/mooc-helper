@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-state="ready">
+<head>
+  <meta charset="UTF-8" />
+  <title>MOOC 学习助手</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="brand-header">
+    <div class="brand-left">
+      <img src="../icons/icon-32.png" width="24" height="24" class="brand-icon" alt="" />
+      <div class="brand-name-wrap">
+        <strong class="brand-title">MOOC 学习助手</strong>
+        <span id="versionBadge" class="version-pill">v0.2.0</span>
+      </div>
+    </div>
+    <div class="status-pill" aria-live="polite">
+      <span class="dot" id="dot" aria-hidden="true"></span>
+      <span id="statusPillText">检测中</span>
+    </div>
+  </header>
+
+  <section class="card hero-card" aria-label="当前页面状态与控制">
+    <div class="status" id="status" role="status" aria-live="polite">正在检测页面…</div>
+    <p id="nonMoocHint" class="non-mooc-hint" hidden>打开任意中国大学 MOOC 课程学习页，即可自动播放视频、翻阅课件与 AI 辅助作答。</p>
+
+    <div class="ai-readiness">
+      <button type="button" id="apiKeyBanner" class="banner" hidden>未配置 API Key · 仅视频模式，点击设置</button>
+      <button type="button" id="aiReadyChip" class="ai-chip" hidden>AI 已就绪 · deepseek-flash</button>
+    </div>
+
+    <div class="row hero-actions">
+      <button type="button" id="toggle" disabled>开始</button>
+      <button type="button" id="reload" class="primary-cta reload-btn" hidden>刷新课程页以启用</button>
+      <button type="button" id="openMooc" class="primary-cta open-mooc-btn" hidden>打开中国大学 MOOC ↗</button>
+    </div>
+  </section>
+
+  <section class="card quick-card" aria-label="快捷控制">
+    <div class="quick-head">
+      <span class="quick-title">快捷控制</span>
+      <span id="syncHint" class="sync-hint" role="status" aria-live="polite" hidden>已同步</span>
+    </div>
+
+    <div class="speed-block">
+      <div class="speed-label-row">
+        <span class="control-label">
+          <svg class="ctrl-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 14l4-4" />
+            <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+          </svg>
+          播放倍速
+        </span>
+        <span id="rateCustomBadge" class="custom-rate-badge" hidden></span>
+      </div>
+      <div class="segmented" role="group" aria-label="播放倍速">
+        <button type="button" id="rate-1" class="seg-btn" data-rate="1" aria-pressed="false">1x</button>
+        <button type="button" id="rate-1_5" class="seg-btn" data-rate="1.5" aria-pressed="false">1.5x</button>
+        <button type="button" id="rate-2" class="seg-btn active" data-rate="2" aria-pressed="true">2x</button>
+        <button type="button" id="rate-4" class="seg-btn" data-rate="4" aria-pressed="false">4x</button>
+      </div>
+    </div>
+
+    <div class="quick-divider" aria-hidden="true"></div>
+
+    <div class="switch-list">
+      <label class="switch-row" for="quickMute">
+        <span class="switch-label-group">
+          <svg class="ctrl-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <line x1="22" y1="9" x2="16" y2="15" />
+            <line x1="16" y1="9" x2="22" y2="15" />
+          </svg>
+          <span class="switch-text">静音播放</span>
+        </span>
+        <input type="checkbox" id="quickMute" class="switch-input" checked />
+      </label>
+
+      <label class="switch-row" for="quickAutoNext">
+        <span class="switch-label-group">
+          <svg class="ctrl-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="5 4 15 12 5 20 5 4" />
+            <line x1="19" y1="5" x2="19" y2="19" />
+          </svg>
+          <span class="switch-text">自动切下一节</span>
+        </span>
+        <input type="checkbox" id="quickAutoNext" class="switch-input" checked />
+      </label>
+
+      <label class="switch-row" for="quickAutoSubmit">
+        <span class="switch-label-group">
+          <svg class="ctrl-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 11l3 3L22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+          </svg>
+          <span class="switch-text">自动交卷</span>
+          <span id="autoSubmitBadge" class="mode-badge auto">自动</span>
+        </span>
+        <input type="checkbox" id="quickAutoSubmit" class="switch-input" checked />
+      </label>
+    </div>
+  </section>
+
+  <footer class="popup-footer">
+    <p class="hint">仅在 icourse163.org 生效</p>
+    <button type="button" id="openOptions" class="footer-link">完整设置 ↗</button>
+  </footer>
+
+  <script src="../shared/config.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

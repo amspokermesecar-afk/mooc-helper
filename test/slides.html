@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>课件逐页翻阅夹具</title>
+  <style>
+    .ux-h5pdfreader_container_footer_pages_next { display: inline-block; width: 30px; height: 24px; }
+    #result { white-space: pre-wrap; font-family: Consolas, monospace; margin-top: 16px; }
+    .pass { color: #15803d; }
+    .fail { color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <header><div><span>期末不挂科</span><input id="site-search" type="text"></div></header>
+  <ul class="j-unitslist">
+    <li class="current" title="文档：负反馈-课件">负反馈-课件</li>
+    <li><a href="#next">下一节</a></li>
+  </ul>
+  <div class="ux-pdf-reader"></div>
+  <pre id="result">运行中…</pre>
+  <script>
+    const ALLOWED_MODES = new Set([null, 'manual', 'stuck', 'pointer', 'surroundings', 'img-svg', 'multi-jump']);
+    const mode = new URLSearchParams(location.search).get('mode');
+    window.__invalidSlideMode = !ALLOWED_MODES.has(mode);
+
+    const settings = {
+      apiKey: 'test',
+      hasApiKey: true,
+      autoNext: mode !== 'manual',
+      autoAnswer: mode === 'surroundings',
+      keepAlive: false,
+      pollInterval: 800,
+      selectors: {}
+    };
+    let aiCalls = 0;
+    let listener;
+    let page = 1;
+    let renderedPage = 0;
+    let nextUnit = 0;
+    let earlyClicks = 0;
+    const rendered = [];
+    const clicks = [];
+    const reader = document.querySelector('.ux-pdf-reader');
+
+    document.querySelector('.j-unitslist a').onclick = () => {
+      nextUnit++;
+      if (renderedPage !== 4) earlyClicks++;
+      document.querySelector('.j-unitslist').remove();
+      reader.remove();
+    };
+
+    window.chrome = {
+      runtime: {
+        onMessage: { addListener: (fn) => { listener = fn; } },
+        async sendMessage(msg) {
+          if (msg.type === 'GET_SETTINGS') return { ok: true, settings };
+          if (msg.type === 'GET_TAB_RUNNING') return { ok: true, on: false };
+          if (msg.type === 'GET_FRAME_ACTIVITY') {
+            return { ok: true, busy: false, busyFrameIds: [], knownFrameIds: [0] };
+          }
+          if (msg.type === 'ASK_AI') {
+            aiCalls++;
+            return { ok: true, answers: ['误填'] };
+          }
+          if (msg.type === 'SET_TAB_RUNNING') {
+            return new Promise((resolve) => listener({ type: msg.on ? 'START' : 'STOP', reason: msg.reason }, {}, resolve));
+          }
+          return { ok: true };
+        }
+      }
+    };
+
+    if (!window.__invalidSlideMode) {
+      setTimeout(() => {
+        reader.innerHTML = `<div class="ux-h5pdfreader">
+          <div class="ux-edu-pdfviewer"></div>
+          <input class="ux-h5pdfreader_container_footer_pages_in" value="1" readonly>
+          <span class="ux-h5pdfreader_container_footer_pages_total">/ 4</span>
+          <a class="ux-h5pdfreader_container_footer_pages_next"></a>
+        </div>`;
+        const viewport = reader.querySelector('.ux-edu-pdfviewer');
+        const next = reader.querySelector('.ux-h5pdfreader_container_footer_pages_next');
+        const input = reader.querySelector('input');
+
+        const render = () => {
+          renderedPage = page;
+          rendered.push(page);
+          if (mode === 'img-svg') {
+            // 不带 data-loaded="true"，交替渲染 img 与 svg，验证 findSlideDeck 兼容非 canvas 课件
+            const media =
+              page % 2 === 1
+                ? `<img src="px.png?p=${page}" width="80" height="60" />`
+                : `<svg width="80" height="60"><rect width="80" height="60" /></svg>`;
+            viewport.innerHTML = `<div class="page" data-page-number="${page}">${media}</div>`;
+            return;
+          }
+          viewport.innerHTML = `<div class="page" data-page-number="${page}" data-loaded="true"><canvas></canvas></div>`;
+        };
+        render();
+
+        let mouseSequence = [];
+        if (mode === 'pointer') {
+          for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup']) {
+            next.addEventListener(type, (event) => {
+              if (event.clientX > 0 && event.clientY > 0) mouseSequence.push(type);
+            });
+          }
+        }
+        next.onclick = (event) => {
+          clicks.push(page);
+          if (renderedPage !== page || page === 4) earlyClicks++;
+          if (mode === 'stuck') return;
+          if (mode === 'pointer') {
+            const sequence = mouseSequence.join(',');
+            mouseSequence = [];
+            if (!event.detail || sequence !== 'pointerdown,mousedown,pointerup,mouseup') return;
+          }
+          if (mode === 'multi-jump') {
+            // 第 1 页直接跳到第 3 页（跨页跳转 current.page > deck.page）
+            page = page === 1 ? 3 : 4;
+          } else {
+            page++;
+          }
+          input.value = String(page);
+          if (page === 4) next.setAttribute('aria-disabled', 'true');
+          setTimeout(render, 300);
+        };
+      }, 1300);
+    }
+  </script>
+  <script src="../shared/config.js"></script>
+  <script src="../content/probe-core.js"></script>
+  <script src="../content/panel-ui.js"></script>
+  <script src="../content/quiz-engine.js"></script>
+  <script src="../content/content.js"></script>
+  <script>
+    (function () {
+      const out = document.getElementById('result');
+      const publish = (checks) => {
+        const passed = checks.filter(([ok]) => ok).length;
+        const failed = checks.length - passed;
+        out.textContent = checks
+          .map(([ok, label]) => `${ok ? '✔' : '✘'} ${label}`)
+          .concat('', `合计：${passed} 通过，${failed} 失败`)
+          .join('\n');
+        out.className = failed ? 'fail' : 'pass';
+        out.dataset.done = '1';
+        out.dataset.pass = String(passed);
+        out.dataset.fail = String(failed);
+        window.__harnessDone = true;
+      };
+
+      if (window.__invalidSlideMode) {
+        publish([[false, `未知课件测试模式：?mode=${mode}`]]);
+        return;
+      }
+
+      const panel = () => document.getElementById('__mooc_helper_host__')?.shadowRoot;
+      const startedAt = Date.now();
+      const HARD_TIMEOUT_MS = mode === 'stuck' ? 14000 : 12000;
+
+      setTimeout(() => panel()?.getElementById('run')?.click(), 200);
+
+      function isSettled() {
+        const elapsed = Date.now() - startedAt;
+        const p = panel();
+        const action = p?.getElementById('action')?.textContent || '';
+        const running = !!p?.getElementById('run')?.classList.contains('stop');
+
+        if (mode === 'stuck') return !running && /课件.*未/.test(action);
+        if (mode === 'manual') return renderedPage === 1 && elapsed >= 3200;
+        if (mode === 'surroundings') return nextUnit === 1 && elapsed >= 4000;
+        return nextUnit === 1;
+      }
+
+      function finish() {
+        const action = panel()?.getElementById('action')?.textContent || '';
+        let checks;
+        if (mode === 'stuck') {
+          checks = [
+            [clicks.length === 1 && !nextUnit, '页码不变时只尝试一次，停在课件'],
+            [/课件.*未/.test(action), '提示翻页未确认']
+          ];
+        } else if (mode === 'manual') {
+          checks = [[!clicks.length && !nextUnit, '关闭自动下一节时保持手动翻阅']];
+        } else if (mode === 'img-svg') {
+          checks = [
+            [clicks.join(',') === '1,2,3' && rendered.join(',') === '1,2,3,4', 'img/svg 且无 data-loaded="true" 的课件可逐页翻阅'],
+            [!earlyClicks && nextUnit === 1, '末页渲染后才点击目录下一节']
+          ];
+        } else if (mode === 'multi-jump') {
+          checks = [
+            [clicks.join(',') === '1,3' && rendered.join(',') === '1,3,4', '翻页后跨页跳转（current.page > deck.page）正常推进至末页'],
+            [!earlyClicks && nextUnit === 1, '跨页末页渲染后才点击目录下一节']
+          ];
+        } else {
+          checks = [
+            [clicks.join(',') === '1,2,3' && rendered.join(',') === '1,2,3,4', '逐页翻阅，包括加载较晚的末页'],
+            [!earlyClicks && nextUnit === 1, '末页渲染后才点击目录下一节']
+          ];
+        }
+        if (mode === 'surroundings') {
+          checks.push([!aiCalls && !document.getElementById('site-search').value, '课件页搜索框不会触发模型请求或写入']);
+        }
+        publish(checks);
+      }
+
+      const timer = setInterval(() => {
+        if (isSettled() || Date.now() - startedAt >= HARD_TIMEOUT_MS) {
+          clearInterval(timer);
+          finish();
+        }
+      }, 200);
+    })();
+  </script>
+</body>
+</html>

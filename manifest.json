@@ -1,0 +1,57 @@
+{
+  "manifest_version": 3,
+  "name": "MOOC 学习助手（课程作业演示版）",
+  "version": "0.2.0",
+  "description": "自动播放、课件翻阅、题目识别与 AI 作答的 MOOC 辅助扩展。",
+  "minimum_chrome_version": "102",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://*.icourse163.org/*",
+    "https://api.deepseek.com/*",
+    "https://*.nosdn.127.net/*",
+    "https://*.127.net/*",
+    "https://*.126.net/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "MOOC 学习助手",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    }
+  },
+  "options_page": "options/options.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.icourse163.org/*"
+      ],
+      "js": [
+        "shared/config.js",
+        "content/probe-core.js",
+        "content/panel-ui.js",
+        "content/quiz-engine.js",
+        "content/content.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ]
+}

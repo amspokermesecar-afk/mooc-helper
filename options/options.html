@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOOC 学习助手 · 设置</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="设置导航与状态">
+      <header class="brand-header">
+        <div class="brand-row">
+          <img src="../icons/icon-48.png" width="36" height="36" class="brand-icon" alt="" />
+          <div class="brand-text">
+            <h1>MOOC 学习助手</h1>
+            <div class="brand-meta">
+              <span id="versionBadge" class="version-pill">v0.2.0</span>
+              <span class="brand-sub">扩展设置</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div id="readinessCard" class="readiness-card is-warn" data-ready="false" role="status" aria-live="polite">
+        <div class="readiness-head">
+          <span class="readiness-dot" aria-hidden="true"></span>
+          <strong id="readinessTitle" class="readiness-title">待配置 API Key</strong>
+        </div>
+        <p id="readinessDesc" class="readiness-desc">填写 API Key 解锁 AI 测验与讨论（当前仅视频可用）</p>
+        <div id="readinessChips" class="readiness-chips" hidden>
+          <span id="readinessModel" class="meta-chip mono">deepseek-flash</span>
+          <span id="readinessRate" class="meta-chip tabular">2x 倍速</span>
+          <span id="readinessSubmit" class="meta-chip">自动交卷</span>
+        </div>
+      </div>
+
+      <nav class="side-nav" aria-label="设置分区">
+        <a class="nav-link is-active" href="#sec-ai" data-section="sec-ai" aria-current="location">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4L12 3z" />
+            <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" />
+          </svg>
+          <span>AI 服务</span>
+        </a>
+        <a class="nav-link" href="#sec-auto" data-section="sec-auto">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <polygon points="10 8.5 16 12 10 15.5 10 8.5" />
+          </svg>
+          <span>学习自动化</span>
+        </a>
+        <a class="nav-link" href="#sec-probe" data-section="sec-probe">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="8" />
+            <line x1="12" y1="2" x2="12" y2="5" />
+            <line x1="12" y1="19" x2="12" y2="22" />
+            <line x1="2" y1="12" x2="5" y2="12" />
+            <line x1="19" y1="12" x2="22" y2="12" />
+            <circle cx="12" cy="12" r="2.2" />
+          </svg>
+          <span>页面校准与高级</span>
+        </a>
+        <a class="nav-link" href="#sec-data" data-section="sec-data">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <ellipse cx="12" cy="5.5" rx="7.5" ry="3" />
+            <path d="M4.5 5.5v6.5c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V5.5" />
+            <path d="M4.5 12v6.5c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V12" />
+          </svg>
+          <span>配置管理</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footnote">
+        <svg class="footnote-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <line x1="12" y1="16" x2="12" y2="12" />
+          <line x1="12" y1="8" x2="12.01" y2="8" />
+        </svg>
+        <p>课程作业演示项目。请只在个人测试账号上使用，切勿用于真实考核提交。</p>
+      </div>
+    </aside>
+
+    <main class="content-col">
+      <form id="settingsForm" novalidate>
+        <!-- Section 1: AI 服务 -->
+        <section id="sec-ai" class="card">
+          <div class="card-head">
+            <div class="card-head-icon brand" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4L12 3z" />
+                <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" />
+              </svg>
+            </div>
+            <div>
+              <h2>AI 服务</h2>
+              <p class="card-sub">支持 DeepSeek 官方与任意 OpenAI 兼容接口，用于测验识图作答与讨论回复。</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="apiKey">API Key</label>
+            <div class="input-group">
+              <input type="password" id="apiKey" placeholder="sk-..." autocomplete="off" spellcheck="false" />
+              <button
+                type="button"
+                id="toggleApiKey"
+                class="ghost icon-toggle"
+                aria-label="显示 API Key"
+                aria-pressed="false"
+              >显示</button>
+            </div>
+            <p class="field-hint">仅保存在本地浏览器扩展存储中；导出配置与同步页面时会自动剔除。</p>
+          </div>
+
+          <div class="preset-block">
+            <span class="preset-label">快捷服务商预设（切换不会清空 API Key）</span>
+            <div class="preset-bar" role="group" aria-label="快捷服务商预设">
+              <button type="button" id="presetDeepSeek" class="preset-chip is-active" aria-pressed="true">
+                <span class="preset-name">DeepSeek 官方</span>
+                <span class="preset-sub">api.deepseek.com</span>
+              </button>
+              <button type="button" id="presetOllama" class="preset-chip" aria-pressed="false">
+                <span class="preset-name">本地 Ollama</span>
+                <span class="preset-sub">127.0.0.1:11434</span>
+              </button>
+              <button type="button" id="presetCustom" class="preset-chip" aria-pressed="false">
+                <span class="preset-name">自定义 OpenAI 兼容</span>
+                <span class="preset-sub">中转 / 私有端点</span>
+              </button>
+            </div>
+          </div>
+
+          <label class="field">
+            <span>Base URL</span>
+            <input type="text" id="baseUrl" placeholder="https://api.deepseek.com" spellcheck="false" />
+          </label>
+          <p id="baseUrlWarn" class="notice warn" role="status" aria-live="polite" hidden></p>
+
+          <div class="grid-2">
+            <label class="field">
+              <span>模型</span>
+              <select id="model">
+                <option value="deepseek-flash">deepseek-flash（支持图片输入）</option>
+                <option value="deepseek-v4-pro">deepseek-v4-pro（文本推理）</option>
+                <option value="__custom__">自定义模型名…</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>temperature（随机度，0 ~ 2）</span>
+              <input type="number" id="temperature" class="tabular" min="0" max="2" step="0.1" />
+            </label>
+          </div>
+
+          <label class="field" id="customModelWrap" style="display: none;">
+            <span>自定义模型名</span>
+            <input type="text" id="customModel" placeholder="填 API 文档里的 model 值" spellcheck="false" />
+          </label>
+
+          <div class="field">
+            <label for="imageDetail">题目图片清晰度（imageDetail）</label>
+            <select id="imageDetail" class="sr-only">
+              <option value="high">高清（high，默认）</option>
+              <option value="auto">自动（auto）</option>
+              <option value="low">省流（low）</option>
+            </select>
+            <div class="choice-grid" role="group" aria-label="题目图片清晰度">
+              <button type="button" id="detailCard-high" class="choice-card is-active" aria-pressed="true">
+                <div class="choice-top">
+                  <span class="choice-title">高清 <code>high</code></span>
+                  <span class="choice-badge">推荐</span>
+                </div>
+                <span class="choice-desc">公式、电路图与小字截图识别最准</span>
+              </button>
+              <button type="button" id="detailCard-auto" class="choice-card" aria-pressed="false">
+                <div class="choice-top">
+                  <span class="choice-title">自动 <code>auto</code></span>
+                </div>
+                <span class="choice-desc">按图片尺寸自动均衡精度与消耗</span>
+              </button>
+              <button type="button" id="detailCard-low" class="choice-card" aria-pressed="false">
+                <div class="choice-top">
+                  <span class="choice-title">省流 <code>low</code></span>
+                </div>
+                <span class="choice-desc">纯文字或简单截图，更快更省流量</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card-divider"></div>
+
+          <div class="inline">
+            <button type="button" id="testApi" class="ghost btn-test">测试连接</button>
+            <span id="apiResult" class="hint" role="status" aria-live="polite"></span>
+          </div>
+        </section>
+
+        <!-- Section 2: 学习自动化 -->
+        <section id="sec-auto" class="card">
+          <div class="card-head">
+            <div class="card-head-icon ok" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <polygon points="10 8.5 16 12 10 15.5 10 8.5" />
+              </svg>
+            </div>
+            <div>
+              <h2>学习自动化</h2>
+              <p class="card-sub">自定义视频倍速、自动流转开关与网络容错策略。</p>
+            </div>
+          </div>
+
+          <div class="speed-block">
+            <div class="speed-header">
+              <label for="playbackRate" class="block-label">视频播放倍速</label>
+              <span class="block-meta tabular">支持 0.5x – 16x 任意倍速</span>
+            </div>
+            <div class="speed-row">
+              <div class="speed-pills" role="group" aria-label="快捷倍速选择">
+                <button type="button" id="speed-1" class="speed-pill tabular" aria-pressed="false">1x</button>
+                <button type="button" id="speed-1_5" class="speed-pill tabular" aria-pressed="false">1.5x</button>
+                <button type="button" id="speed-2" class="speed-pill tabular is-active" aria-pressed="true">2x</button>
+                <button type="button" id="speed-3" class="speed-pill tabular" aria-pressed="false">3x</button>
+                <button type="button" id="speed-4" class="speed-pill tabular" aria-pressed="false">4x</button>
+                <button type="button" id="speed-8" class="speed-pill tabular" aria-pressed="false">8x</button>
+              </div>
+              <div class="speed-custom">
+                <input type="number" id="playbackRate" class="tabular" min="0.5" max="16" step="0.5" aria-label="自定义播放倍速" />
+                <span class="input-unit">x</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="switch-section-label">视频与学习流转</div>
+          <div class="switch-group">
+            <label class="switch-row" for="autoPlay">
+              <span class="switch-copy">
+                <span class="switch-title">自动播放视频</span>
+                <span class="switch-desc">进入视频单元后自动启动播放，并在意外暂停时尝试恢复</span>
+              </span>
+              <input type="checkbox" id="autoPlay" class="switch-input" />
+            </label>
+
+            <label class="switch-row" for="muteVideo">
+              <span class="switch-copy">
+                <span class="switch-title">播放时静音</span>
+                <span class="switch-desc">自动静音课程视频，适合后台多任务学习不打扰</span>
+              </span>
+              <input type="checkbox" id="muteVideo" class="switch-input" />
+            </label>
+
+            <label class="switch-row" for="keepAlive">
+              <span class="switch-copy">
+                <span class="switch-title">切到其他标签页时保持运行</span>
+                <span class="switch-desc">避免浏览器将后台标签页定时器降频导致进度停滞</span>
+              </span>
+              <input type="checkbox" id="keepAlive" class="switch-input" />
+            </label>
+
+            <label class="switch-row" for="autoNext">
+              <span class="switch-copy">
+                <span class="switch-title">自动进入下一节</span>
+                <span class="switch-desc">视频播完、课件翻完或当前页处理结束后自动跳转下一节</span>
+              </span>
+              <input type="checkbox" id="autoNext" class="switch-input" />
+            </label>
+
+            <label class="switch-row" for="autoAnswer">
+              <span class="switch-copy">
+                <span class="switch-title">自动识别题目并作答</span>
+                <span class="switch-desc">提取测验题干、选项与截图，调用 AI 填写单选/多选/填空</span>
+              </span>
+              <input type="checkbox" id="autoAnswer" class="switch-input" />
+            </label>
+          </div>
+
+          <div class="switch-section-label">自动提交与公开发言</div>
+          <div class="switch-group warn-accent">
+            <label class="switch-row" for="autoSubmit">
+              <span class="switch-copy">
+                <span class="switch-title">
+                  答完后自动点提交
+                  <span class="warn-pill">默认开启 · 建议先测试</span>
+                </span>
+                <span class="switch-desc">作答完毕自动点击提交按钮；关闭后仅勾选/填入答案，由您手动复核交卷</span>
+              </span>
+              <input type="checkbox" id="autoSubmit" class="switch-input" />
+            </label>
+
+            <label class="switch-row" for="autoPublishDiscussion">
+              <span class="switch-copy">
+                <span class="switch-title">
+                  自动发表讨论区回复
+                  <span class="warn-pill">默认开启 · 建议先测试</span>
+                </span>
+                <span class="switch-desc">自动发布 AI 生成的讨论区回复（公开发言）；关闭后只填入草稿不发布</span>
+              </span>
+              <input type="checkbox" id="autoPublishDiscussion" class="switch-input" />
+            </label>
+          </div>
+
+          <div class="card-divider"></div>
+
+          <div class="grid-3">
+            <label class="field">
+              <span>轮询间隔（毫秒）</span>
+              <input type="number" id="pollInterval" class="tabular" min="800" max="10000" step="100" />
+              <span class="field-micro">800 ~ 10000 ms</span>
+            </label>
+
+            <label class="field">
+              <span>请求超时（秒）</span>
+              <input type="number" id="requestTimeout" class="tabular" min="10" max="300" step="5" />
+              <span class="field-micro">10 ~ 300 秒</span>
+            </label>
+
+            <label class="field">
+              <span>最多尝试次数</span>
+              <input type="number" id="maxRetries" class="tabular" min="1" max="5" step="1" />
+              <span class="field-micro">1 ~ 5 次（含首次）</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Section 3: 页面校准与高级 -->
+        <section id="sec-probe" class="card">
+          <div class="card-head">
+            <div class="card-head-icon indigo" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="8" />
+                <line x1="12" y1="2" x2="12" y2="5" />
+                <line x1="12" y1="19" x2="12" y2="22" />
+                <line x1="2" y1="12" x2="5" y2="12" />
+                <line x1="19" y1="12" x2="22" y2="12" />
+                <circle cx="12" cy="12" r="2.2" />
+              </svg>
+            </div>
+            <div>
+              <h2>页面校准与高级</h2>
+              <p class="card-sub">实时检测课程页视频、课件、题目与控件识别结果，必要时可手动覆盖 CSS 选择器。</p>
+            </div>
+          </div>
+
+          <div class="probe-toolbar">
+            <div class="inline">
+              <button type="button" id="probe" class="ghost btn-probe">探测当前课程页</button>
+              <span class="hint">需要在浏览器中打开中国大学 MOOC 课程页（优先检测当前窗口）</span>
+            </div>
+            <pre id="probeResult" role="status" aria-live="polite"></pre>
+          </div>
+
+          <details id="selectorsDetails" class="accordion">
+            <summary class="accordion-summary">
+              <span class="accordion-title">
+                <svg class="chevron-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 6 15 12 9 18" />
+                </svg>
+                <span>高级：手动覆盖 CSS 选择器（7 项）</span>
+              </span>
+              <span id="selectorCountBadge" class="count-pill">使用默认</span>
+            </summary>
+
+            <div class="accordion-body">
+              <p class="accordion-note">留空即启用内置启发式自动探测。仅当课程页改版导致自动识别失效时，按 F12 填入对应 CSS 选择器。</p>
+              <div class="grid-2">
+                <label class="field">
+                  <span>视频元素（video）</span>
+                  <input type="text" id="sel-video" class="mono-input" placeholder="video" spellcheck="false" />
+                </label>
+                <label class="field">
+                  <span>题目容器（quizContainer）</span>
+                  <input type="text" id="sel-quizContainer" class="mono-input" placeholder=".questionItem" spellcheck="false" />
+                </label>
+                <label class="field">
+                  <span>题干区域（questionStem）</span>
+                  <input type="text" id="sel-questionStem" class="mono-input" placeholder=".q-title" spellcheck="false" />
+                </label>
+                <label class="field">
+                  <span>选项条目（optionItem）</span>
+                  <input type="text" id="sel-optionItem" class="mono-input" placeholder="label" spellcheck="false" />
+                </label>
+                <label class="field">
+                  <span>章节目录项（chapterItem）</span>
+                  <input type="text" id="sel-chapterItem" class="mono-input" placeholder=".chapter-item" spellcheck="false" />
+                </label>
+                <label class="field">
+                  <span>下一节按钮（nextButton）</span>
+                  <input type="text" id="sel-nextButton" class="mono-input" placeholder=".next-btn" spellcheck="false" />
+                </label>
+                <label class="field">
+                  <span>提交按钮（submitButton）</span>
+                  <input type="text" id="sel-submitButton" class="mono-input" placeholder=".submit-btn" spellcheck="false" />
+                </label>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- Section 4: 配置管理 -->
+        <section id="sec-data" class="card">
+          <div class="card-head">
+            <div class="card-head-icon slate" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <ellipse cx="12" cy="5.5" rx="7.5" ry="3" />
+                <path d="M4.5 5.5v6.5c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V5.5" />
+                <path d="M4.5 12v6.5c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V12" />
+              </svg>
+            </div>
+            <div>
+              <h2>配置管理</h2>
+              <p class="card-sub">轻松备份或恢复所有学习与选择器配置，所有操作均默认保护您的 API Key。</p>
+            </div>
+          </div>
+
+          <div class="data-list">
+            <div class="data-row">
+              <div class="data-copy">
+                <span class="data-title">导出配置 JSON</span>
+                <span class="data-desc">生成可分享的本地配置文件，默认自动剔除 API Key 防止泄露</span>
+              </div>
+              <button
+                type="button"
+                id="exportConfig"
+                class="ghost subtle btn-export"
+                title="导出配置 JSON（默认自动剔除 API Key 以防泄露）"
+              >导出配置</button>
+            </div>
+
+            <div class="data-row">
+              <div class="data-copy">
+                <span class="data-title">导入配置 JSON</span>
+                <span class="data-desc">载入已备份的配置到表单；若文件不含 API Key，将保留当前表单中的密钥</span>
+              </div>
+              <button
+                type="button"
+                id="importConfig"
+                class="ghost subtle btn-import"
+                title="从 JSON 文件导入配置到表单（默认保留当前 API Key）"
+              >导入配置</button>
+              <input type="file" id="importConfigFile" accept="application/json,.json" hidden />
+            </div>
+
+            <div class="data-row">
+              <div class="data-copy">
+                <span class="data-title">恢复默认设置</span>
+                <span class="data-desc">重置所有参数为初始默认值，保留当前 API Key（点击保存后生效）</span>
+              </div>
+              <button
+                type="button"
+                id="resetDefaults"
+                class="ghost subtle danger-outline btn-reset"
+                title="恢复各项设置为默认值（保留当前 API Key，保存后生效）"
+              >恢复默认</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Sticky Bottom Action Bar -->
+        <div class="sticky-bar" role="region" aria-label="保存操作栏">
+          <div class="sticky-bar-inner">
+            <div class="sticky-status">
+              <span id="dirtyBadge" class="dirty-badge" role="status" aria-live="polite" hidden>有未保存的更改</span>
+              <span id="saveResult" class="hint" role="status" aria-live="polite"></span>
+            </div>
+            <div class="sticky-actions">
+              <button type="button" id="discardChanges" class="ghost" hidden>放弃修改</button>
+              <button type="submit" id="save" class="primary">保存设置</button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="../shared/config.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>content.js 端到端夹具</title>
+  <style>
+    body { font: 14px/1.7 "Microsoft YaHei", sans-serif; padding: 24px; max-width: 720px; }
+    .u-questionItem { border: 1px solid #ddd; padding: 12px; margin: 16px 0; border-radius: 6px; }
+    .stem { font-weight: 600; margin-bottom: 8px; }
+    label { display: block; padding: 2px 0; }
+    button { padding: 6px 16px; }
+    .ant-modal {
+      position: relative;
+      min-width: 240px;
+      padding: 14px 16px;
+      margin: 12px 0;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+    }
+    .u-select { position: relative; display: inline-block; margin: 0 8px 8px 0; }
+    .u-select .j-up {
+      display: inline-block;
+      padding: 4px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .u-select .j-list {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      padding: 4px;
+      margin-top: 4px;
+    }
+    .u-select .list { padding: 4px 8px; cursor: pointer; }
+    #result { margin-top: 24px; white-space: pre-wrap; font-family: Consolas, monospace; }
+    .pass { color: #15803d; }
+    .fail { color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <h1>content.js 端到端夹具</h1>
+  <p>模拟单选、填空、图片题、主观题、讨论区、随堂弹题与 Wave 2/3 回归链路。</p>
+
+  <div class="j-questionList">
+    <div class="u-questionItem" id="q1">
+      <div class="stem">下列哪种元件可以用来限制电流？</div>
+      <label><input type="radio" name="q1" value="a" /> 电容</label>
+      <label><input type="radio" name="q1" value="b" /> 电阻</label>
+      <label><input type="radio" name="q1" value="c" /> 电感</label>
+    </div>
+
+    <div class="u-questionItem" id="q2" style="display: none;">
+      <div class="stem">电阻的单位是什么？</div>
+      <input type="text" class="ant-input" />
+    </div>
+
+    <!-- 纯图片题：题干和选项都是 img，一个字的文字都没有 -->
+    <div class="u-questionItem m-choiceQuestion examMode" id="q3" style="display: none;">
+      <div class="j-title title f-cb">
+        <div class="position f-fl">1</div>
+        <div class="qaDescription f-fl f-cb">
+          <div class="qaCate j-qacate f-fl"><span class="dan">单选</span>(5分)</div>
+          <div class="f-richEditorText j-richTxt"><p>‎<img src="px.png?n=stem" /></p>‎</div>
+        </div>
+        <label class="scoreLabel f-fr f-dn j-scoreLabel">得分/总分</label>
+      </div>
+      <ul class="choices">
+        <li>
+          <input type="radio" name="q3" id="q3a" class="u-tbi" />
+          <label for="q3a" class="u-tbl f-pr f-cb">
+            <div class="optionPos">A.</div>
+            <div class="optionCnt"><img src="px.png?n=A" /></div>
+          </label>
+        </li>
+        <li>
+          <input type="radio" name="q3" id="q3b" class="u-tbi" />
+          <label for="q3b" class="u-tbl f-pr f-cb">
+            <div class="optionPos">B.</div>
+            <div class="optionCnt"><img src="px.png?n=B" /></div>
+          </label>
+        </li>
+        <li>
+          <input type="radio" name="q3" id="q3c" class="u-tbi" />
+          <label for="q3c" class="u-tbl f-pr f-cb">
+            <div class="optionPos">C.</div>
+            <div class="optionCnt"><img src="px.png?n=C" /></div>
+          </label>
+        </li>
+        <li>
+          <input type="radio" name="q3" id="q3d" class="u-tbi" />
+          <label for="q3d" class="u-tbl f-pr f-cb">
+            <div class="optionPos">D.</div>
+            <div class="optionCnt"><img src="px.png?n=D" /></div>
+          </label>
+        </li>
+      </ul>
+    </div>
+
+    <div class="j-unitct" id="discuss" style="display: none;">
+      <div class="topic ql-editor">常用到的电容元件的正负极如何判断？</div>
+      <div class="count">共 23 个回复</div>
+      <div class="replies"><div>用户A：看外壳上的标记。</div></div>
+      <a href="javascript:;" class="replyBtn j-replyBtn">回复</a>
+      <div class="ql-editor" contenteditable="true" style="border:1px solid #ccc;min-height:44px;padding:4px;"></div>
+      <a href="javascript:;" class="j-edit-btn">发表回复</a>
+    </div>
+
+    <!-- 作业页主观题 -->
+    <div class="u-questionItem" id="q4" style="display: none;">
+      <div class="j-title title f-cb">
+        <div class="position f-fl">1</div>
+        <div class="qaCate j-qacate f-fl">（10分）</div>
+      </div>
+      <div class="answer-tip" style="text-align: right; color: #999;">答案内容超过 5000 字建议使用附件形式上传</div>
+      <div class="u-answerBody">
+        <div contenteditable="true" style="display: none;"></div>
+        <div class="f-richEditorText j-richTxt"><p>设随机变量 X 和 Y 独立同分布，则 P(X=Y) = ______</p></div>
+        <div class="toolbar" style="height: 24px;">
+          <span>默认字号 默认字体 B I U S</span>
+          <img src="px.png?n=toolbar" alt="" />
+          <input type="text" class="toolbar-input" style="width: 0; height: 0; padding: 0; border: 0;" />
+        </div>
+        <div class="ql-editor" contenteditable="true" style="min-height: 80px; border: 1px solid #ccc; padding: 4px;"></div>
+        <div class="u-upload" style="margin-top: 8px;">
+          <button type="button">上传附件</button>
+          <span>支持 txt、mp3、jpg、png 等格式，单个文件最大 100M</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 讨论页杂项控件 -->
+    <div id="stray" style="display: none; margin-top: 12px;">
+      <label><input type="checkbox" id="anonymous" /> 匿名发表</label>
+      <div class="questionItem" id="stray-fill" style="margin-top: 8px;">
+        <input type="text" class="ant-input" style="width: 200px;" />
+      </div>
+    </div>
+  </div>
+
+  <div id="actions">
+    <button type="button" id="submitBtn">提交</button>
+  </div>
+
+  <pre id="result">等待扩展作答…</pre>
+
+  <div id="modalHost"></div>
+
+  <script>
+    const ALLOWED_MODES = new Set([
+      null,
+      'partial',
+      'discuss',
+      'stuck',
+      'image',
+      'essay',
+      'essay-math',
+      'echo',
+      'refuse',
+      'manual-submit',
+      'draft',
+      'bad-stem',
+      'stale-toast',
+      'blocked-video',
+      'attachment',
+      'url-catalog',
+      'video-quiz',
+      'stop-answer',
+      'stop-confirm',
+      'submit-retry',
+      'spa-video-reuse',
+      'fatal-auth',
+      'multi-partial',
+      'dropdown-nav',
+      'modal-unmount'
+    ]);
+
+    const MODE = new URLSearchParams(location.search).get('mode');
+    window.__invalidMode = !ALLOWED_MODES.has(MODE);
+
+    const SETTINGS = {
+      apiKey: 'test',
+      hasApiKey: true,
+      baseUrl: 'https://api.deepseek.com',
+      model: 'deepseek-flash',
+      temperature: 0.2,
+      playbackRate: 1,
+      autoPlay: false,
+      muteVideo: true,
+      keepAlive: false,
+      autoNext: false,
+      autoAnswer: true,
+      autoSubmit: true,
+      autoPublishDiscussion: true,
+      pollInterval: 1000,
+      requestTimeout: 60000,
+      maxRetries: 3,
+      imageDetail: 'high',
+      selectors: {}
+    };
+
+    window.__harnessLog = [];
+    window.__aiCalls = 0;
+    window.__discussAiCalls = 0;
+    window.__replayClicks = 0;
+    window.__submitClicks = 0;
+    window.__publishClicks = 0;
+    window.__essayCalls = 0;
+    window.__lastImagePayload = null;
+
+    const PARTIAL = MODE === 'partial';
+    const DISCUSS = MODE === 'discuss';
+    const STUCK = MODE === 'stuck';
+    const IMAGE = MODE === 'image';
+    const ESSAY = MODE === 'essay' || MODE === 'essay-math';
+    const ESSAY_MATH = MODE === 'essay-math';
+    const ECHO = MODE === 'echo';
+    const REFUSE = MODE === 'refuse';
+
+    const panelShadow = () => document.getElementById('__mooc_helper_host__')?.shadowRoot;
+    const runButton = () => panelShadow()?.getElementById('run');
+    const isPanelRunning = () => !!runButton()?.classList.contains('stop');
+
+    let nextClicks = 0;
+    let catalogNextClicked = false;
+    let videoContinueClicks = 0;
+    let videoPopupCount = 0;
+
+    // Wave 3 新回归模式追踪变量
+    let unit2Entered = false;
+    let sawWaitingAction = false;
+    let skippedUnit2 = false;
+    let unit2Played = false;
+
+    let labelFallbackClicks = 0;
+
+    let wrongIdUnitClicked = false;
+    let lessonDropdownOpen = false;
+    let lessonClosedBeforeChapterOpen = false;
+    let chapterSwitched = false;
+    let enteredCh2Unit1 = false;
+
+    if (!window.__invalidMode) {
+      if (MODE === 'manual-submit') {
+        SETTINGS.autoSubmit = false;
+        SETTINGS.autoNext = true;
+        const next = document.createElement('button');
+        next.textContent = '下一节';
+        next.addEventListener('click', () => nextClicks++);
+        document.getElementById('actions').append(next);
+      }
+      if (MODE === 'draft') document.querySelector('#q1 input[value="a"]').checked = true;
+      if (MODE === 'bad-stem') document.querySelector('#q2 .stem').remove();
+      if (MODE === 'stale-toast') {
+        const oldToast = document.createElement('p');
+        oldToast.textContent = '提交成功';
+        document.body.append(oldToast);
+      }
+      if (MODE === 'blocked-video') {
+        SETTINGS.autoPlay = true;
+        document.getElementById('q1').style.display = 'none';
+        document.getElementById('q2').style.display = 'none';
+        document.getElementById('actions').style.display = 'none';
+        const video = document.createElement('video');
+        video.width = 320;
+        video.height = 200;
+        Object.defineProperty(video, 'duration', { value: 30 });
+        video.play = async () => { throw new DOMException('autoplay blocked', 'NotAllowedError'); };
+        document.body.append(video);
+      }
+      if (MODE === 'attachment') {
+        document.getElementById('q1').style.display = 'none';
+        document.getElementById('q2').style.display = 'none';
+        document.getElementById('actions').style.display = 'none';
+        const att = document.createElement('div');
+        att.className = 'u-questionItem';
+        att.innerHTML = '<div class="j-title">请上传实验报告压缩包</div><input type="file" style="display:none"><button type="button">上传附件</button>';
+        document.querySelector('.j-questionList').append(att);
+      }
+      if (MODE === 'url-catalog') {
+        SETTINGS.autoNext = true;
+        document.getElementById('q1').style.display = 'none';
+        document.getElementById('q2').style.display = 'none';
+        document.getElementById('actions').style.display = 'none';
+        history.replaceState(null, '', '/test/harness.html?mode=url-catalog#/learn/content?type=detail&cid=2001');
+        const ul = document.createElement('ul');
+        ul.className = 'j-unitslist';
+        ul.innerHTML = '<li><a href="#/learn/content?type=detail&cid=2001">第一节</a></li><li><a id="nextCidUnit" href="#/learn/content?type=detail&cid=2002">第二节</a></li>';
+        document.body.prepend(ul);
+        document.getElementById('nextCidUnit').addEventListener('click', (e) => {
+          e.preventDefault();
+          catalogNextClicked = true;
+          history.replaceState(null, '', '/test/harness.html?mode=url-catalog#/learn/content?type=detail&cid=2002');
+        });
+      }
+      if (MODE === 'video-quiz') {
+        SETTINGS.autoPlay = true;
+        SETTINGS.autoSubmit = true;
+        document.getElementById('q1').style.display = 'none';
+        document.getElementById('q2').style.display = 'none';
+        document.getElementById('actions').style.display = 'none';
+        const video = document.createElement('video');
+        video.width = 320;
+        video.height = 200;
+        let isPaused = true;
+        Object.defineProperty(video, 'duration', { value: 120 });
+        Object.defineProperty(video, 'currentTime', { get: () => 20, set: () => {} });
+        Object.defineProperty(video, 'paused', { get: () => isPaused });
+        video.play = async () => { isPaused = false; };
+        document.body.append(video);
+
+        const spawnPopup = (num, questionText) => {
+          videoPopupCount = num;
+          isPaused = true;
+          const modal = document.createElement('div');
+          modal.className = 'ant-modal video-quiz-modal';
+          modal.innerHTML = `
+            <div class="u-questionItem" id="vq${num}">
+              <div class="stem">${questionText}</div>
+              <label><input type="radio" name="vq${num}" value="a" /> 干扰项</label>
+              <label><input type="radio" name="vq${num}" value="b" /> 正确项</label>
+            </div>
+            <button type="button" id="vqSubmit${num}">提交</button>
+          `;
+          document.body.append(modal);
+          modal.querySelector(`#vqSubmit${num}`).addEventListener('click', () => {
+            modal.querySelectorAll('input').forEach((el) => (el.disabled = true));
+            modal.querySelector(`#vqSubmit${num}`).remove();
+            const cont = document.createElement('button');
+            cont.type = 'button';
+            cont.textContent = '继续播放';
+            cont.addEventListener('click', () => {
+              videoContinueClicks++;
+              modal.remove();
+              isPaused = false;
+              if (num === 1) {
+                setTimeout(() => spawnPopup(2, '第二次随堂测验：欧姆定律公式是什么？'), 1200);
+              }
+            });
+            modal.append(cont);
+          });
+        };
+        spawnPopup(1, '第一次随堂测验：电阻用于限制什么？');
+      }
+      if (MODE === 'spa-video-reuse') {
+        SETTINGS.autoPlay = true;
+        SETTINGS.autoNext = true;
+        SETTINGS.pollInterval = 800;
+        document.getElementById('q1').style.display = 'none';
+        document.getElementById('q2').style.display = 'none';
+        document.getElementById('actions').style.display = 'none';
+        history.replaceState(null, '', '/test/harness.html?mode=spa-video-reuse#/learn/content?cid=3001');
+
+        const ul = document.createElement('ul');
+        ul.className = 'j-unitslist';
+        ul.innerHTML = `
+          <li class="current" id="spaU1"><a href="#/learn/content?cid=3001">第一节视频</a></li>
+          <li id="spaU2"><a href="#/learn/content?cid=3002">第二节视频</a></li>
+          <li id="spaU3"><a href="#/learn/content?cid=3003">第三节视频</a></li>
+        `;
+        document.body.prepend(ul);
+
+        let curUnit = 1;
+        let vEnded = false;
+        let vPaused = true;
+        let vTime = 0;
+        let vSrc = 'https://cdn.example.com/unit1.mp4';
+
+        const video = document.createElement('video');
+        video.id = 'reusedVideo';
+        video.width = 320;
+        video.height = 180;
+        Object.defineProperty(video, 'duration', { get: () => 60 });
+        Object.defineProperty(video, 'currentTime', { get: () => vTime, set: (v) => { vTime = v; } });
+        Object.defineProperty(video, 'paused', { get: () => vPaused });
+        Object.defineProperty(video, 'ended', { get: () => vEnded });
+        Object.defineProperty(video, 'currentSrc', { get: () => vSrc });
+        video.play = async () => {
+          vPaused = false;
+          if (curUnit === 1 && !vEnded) {
+            setTimeout(() => {
+              vTime = 60;
+              vEnded = true;
+              vPaused = true;
+              video.dispatchEvent(new Event('ended'));
+            }, 250);
+          } else if (curUnit === 2 && !vEnded) {
+            unit2Played = true;
+            vTime = 12;
+            video.dispatchEvent(new Event('playing'));
+          }
+        };
+        document.body.append(video);
+
+        ul.querySelector('#spaU2 a').addEventListener('click', (e) => {
+          e.preventDefault();
+          curUnit = 2;
+          unit2Entered = true;
+          document.getElementById('spaU1').classList.remove('current');
+          document.getElementById('spaU2').classList.add('current');
+          history.replaceState(null, '', '/test/harness.html?mode=spa-video-reuse#/learn/content?cid=3002');
+          // 刻意保留同一个 <video> 且维持旧的 ended===true 和旧 src 3.4 秒（覆盖 settleAfterAdvance 1.2s + 至少两轮 Unit 2 tick），验证不会误跳到第三节
+          const watchAction = setInterval(() => {
+            const actionText = panelShadow()?.getElementById('action')?.textContent || '';
+            if (/等待新一节视频加载/.test(actionText)) {
+              sawWaitingAction = true;
+              clearInterval(watchAction);
+            }
+          }, 150);
+          setTimeout(() => {
+            clearInterval(watchAction);
+            vSrc = 'https://cdn.example.com/unit2.mp4';
+            vEnded = false;
+            vPaused = true;
+            vTime = 0;
+            video.dispatchEvent(new Event('loadstart'));
+          }, 3400);
+        });
+        ul.querySelector('#spaU3 a').addEventListener('click', (e) => {
+          e.preventDefault();
+          skippedUnit2 = true;
+        });
+      }
+      if (MODE === 'multi-partial') {
+        SETTINGS.pollInterval = 800;
+        document.getElementById('q1').style.display = 'none';
+        document.getElementById('q2').style.display = 'none';
+
+        const list = document.querySelector('.j-questionList');
+        const qFallback = document.createElement('div');
+        qFallback.className = 'u-questionItem m-MultiChoice';
+        qFallback.id = 'mp-fallback';
+        qFallback.innerHTML = `
+          <div class="stem">多选回退测试：哪些属于导体？</div>
+          <div><input type="checkbox" id="mpf1" /><label for="mpf1">铜</label></div>
+          <div><input type="checkbox" id="mpf2" /><label for="mpf2">铝</label></div>
+        `;
+        list.append(qFallback);
+
+        // 直接 input.click() 被拦截，只能通过可见 <label> 点击回退选中
+        for (const id of ['mpf1', 'mpf2']) {
+          const inp = qFallback.querySelector('#' + id);
+          const lbl = qFallback.querySelector(`label[for="${id}"]`);
+          inp.addEventListener('click', (e) => e.preventDefault());
+          lbl.addEventListener('click', (e) => {
+            e.preventDefault();
+            labelFallbackClicks++;
+            inp.checked = true;
+            inp.dispatchEvent(new Event('change', { bubbles: true }));
+          });
+        }
+
+        const qPartial = document.createElement('div');
+        qPartial.className = 'u-questionItem m-MultiChoice';
+        qPartial.id = 'mp-partial';
+        qPartial.innerHTML = `
+          <div class="stem">多选半填拦截测试：哪些是基本物理量？</div>
+          <div><input type="checkbox" id="mpp1" /><label for="mpp1">长度</label></div>
+          <div><input type="checkbox" id="mpp2" /><label for="mpp2">时间</label></div>
+        `;
+        list.append(qPartial);
+
+        // 第 2 个复选框无论点 input 还是 label 都拒绝切换，模拟半填状态
+        qPartial.querySelector('#mpp2').addEventListener('click', (e) => e.preventDefault());
+        qPartial.querySelector('label[for="mpp2"]').addEventListener('click', (e) => e.preventDefault());
+      }
+      if (MODE === 'dropdown-nav') {
+        SETTINGS.autoNext = true;
+        SETTINGS.pollInterval = 800;
+        document.getElementById('q1').style.display = 'none';
+        document.getElementById('q2').style.display = 'none';
+        document.getElementById('actions').style.display = 'none';
+        // URL 同时带 id=999 与 cid=5001，验证 cid 优先匹配第 2 项（末节），进而走章/节下拉切换
+        history.replaceState(null, '', '/test/harness.html?mode=dropdown-nav#/learn/content?id=999&cid=5001');
+
+        const nav = document.createElement('div');
+        nav.id = 'dropdown-nav-host';
+        nav.innerHTML = `
+          <div class="u-select j-chapter">
+            <div class="j-up" id="chTrigger">Intro Overview</div>
+            <div class="j-list" id="chList" style="display:none;">
+              <div class="list" title="Intro Overview">Intro Overview</div>
+              <div class="list" title="Module 2 Circuits">Module 2 Circuits</div>
+            </div>
+          </div>
+          <div class="u-select j-lesson">
+            <div class="j-up" id="lsTrigger">Review</div>
+            <div class="j-list" id="lsList" style="display:none;">
+              <div class="list" title="Setup">Setup</div>
+              <div class="list" title="Review">Review</div>
+            </div>
+          </div>
+          <ul class="j-unitslist" id="dnUnits">
+            <li data-id="999"><a id="dnWrong" href="#/learn/content?id=999&cid=5000">Overview Slide</a></li>
+            <li data-cid="5001"><a href="#/learn/content?id=999&cid=5001">Final Review</a></li>
+          </ul>
+        `;
+        document.body.prepend(nav);
+
+        nav.querySelector('#dnWrong').addEventListener('click', (e) => {
+          e.preventDefault();
+          wrongIdUnitClicked = true;
+        });
+
+        const chList = nav.querySelector('#chList');
+        const lsList = nav.querySelector('#lsList');
+        nav.querySelector('#lsTrigger').addEventListener('click', () => {
+          lessonDropdownOpen = lsList.style.display === 'none';
+          lsList.style.display = lessonDropdownOpen ? 'block' : 'none';
+        });
+        nav.querySelector('#chTrigger').addEventListener('click', () => {
+          if (chList.style.display === 'none') {
+            lessonClosedBeforeChapterOpen = !lessonDropdownOpen;
+            chList.style.display = 'block';
+          } else {
+            chList.style.display = 'none';
+          }
+        });
+        chList.querySelector('[title="Module 2 Circuits"]').addEventListener('click', () => {
+          chapterSwitched = true;
+          nav.querySelector('#chTrigger').textContent = 'Module 2 Circuits';
+          chList.style.display = 'none';
+          setTimeout(() => {
+            const unitsEl = nav.querySelector('#dnUnits');
+            unitsEl.innerHTML = '<li><a id="ch2u1" href="#/learn/content?cid=6001">Circuit Basics</a></li>';
+            unitsEl.querySelector('#ch2u1').addEventListener('click', (e) => {
+              e.preventDefault();
+              enteredCh2Unit1 = true;
+              unitsEl.querySelector('li').classList.add('current');
+              history.replaceState(null, '', '/test/harness.html?mode=dropdown-nav#/learn/content?cid=6001');
+            });
+          }, 150);
+        });
+      }
+      if (MODE === 'modal-unmount') {
+        SETTINGS.pollInterval = 800;
+        document.getElementById('q1').style.display = 'none';
+        document.getElementById('q2').style.display = 'none';
+        document.getElementById('actions').style.display = 'none';
+
+        const modal = document.createElement('div');
+        modal.className = 'ant-modal video-quiz-modal';
+        modal.id = 'unmountModal';
+        modal.innerHTML = `
+          <div class="u-questionItem" id="umq1">
+            <div class="stem">提交后弹窗卸载验证：电容的单位是什么？</div>
+            <label><input type="radio" name="umq1" value="a" /> 亨利</label>
+            <label><input type="radio" name="umq1" value="b" /> 法拉</label>
+          </div>
+          <button type="button" id="unmountSubmit">提交</button>
+        `;
+        document.body.append(modal);
+        modal.querySelector('#unmountSubmit').addEventListener('click', () => {
+          window.__submitClicks++;
+          setTimeout(() => modal.remove(), 450);
+        });
+      }
+
+      if (
+        ![
+          'blocked-video',
+          'attachment',
+          'url-catalog',
+          'video-quiz',
+          'spa-video-reuse',
+          'multi-partial',
+          'dropdown-nav',
+          'modal-unmount'
+        ].includes(MODE)
+      ) {
+        document.getElementById('q2').style.display = '';
+      }
+
+      if (STUCK) SETTINGS.autoNext = true;
+
+      if (DISCUSS) {
+        document.getElementById('q1').style.display = 'none';
+        document.getElementById('q2').style.display = 'none';
+        document.getElementById('actions').style.display = 'none';
+        document.getElementById('discuss').style.display = '';
+        document.getElementById('stray').style.display = '';
+        history.replaceState(null, '', '/test/harness.html?mode=discuss#/learn/content?type=discuss&cid=12345');
+      } else if (STUCK) {
+        document.getElementById('q1').style.display = 'none';
+      } else if (IMAGE) {
+        document.getElementById('q1').style.display = 'none';
+        document.getElementById('q2').style.display = 'none';
+        document.getElementById('actions').style.display = 'none';
+        document.getElementById('q3').style.display = '';
+      } else if (ESSAY || ECHO || REFUSE) {
+        document.getElementById('q1').style.display = 'none';
+        document.getElementById('q2').style.display = 'none';
+        document.getElementById('q4').style.display = '';
+      }
+    }
+
+    const publishedDiscussions = new Set();
+    let contentMessage;
+    window.chrome = {
+      runtime: {
+        sendMessage: (msg) => {
+          window.__harnessLog.push('sendMessage:' + msg.type);
+          if (msg.type === 'GET_SETTINGS') return Promise.resolve({ ok: true, settings: SETTINGS });
+          if (msg.type === 'GET_TAB_RUNNING') return Promise.resolve({ ok: true, on: false });
+          if (msg.type === 'GET_FRAME_ACTIVITY') {
+            return Promise.resolve({ ok: true, busy: false, busyFrameIds: [], knownFrameIds: [0] });
+          }
+          if (msg.type === 'GET_PUBLISHED_DISCUSSIONS') {
+            return Promise.resolve({ ok: true, keys: [...publishedDiscussions] });
+          }
+          if (msg.type === 'MARK_PUBLISHED_DISCUSSION') {
+            if (msg.key) publishedDiscussions.add(msg.key);
+            return Promise.resolve({ ok: true, keys: [...publishedDiscussions] });
+          }
+          if (msg.type === 'SET_TAB_RUNNING') {
+            return new Promise((resolve) => {
+              contentMessage({ type: msg.on ? 'START' : 'STOP', reason: msg.reason }, {}, resolve);
+            });
+          }
+          if (msg.type === 'ASK_AI') {
+            window.__aiCalls++;
+            if (MODE === 'fatal-auth') {
+              return Promise.resolve({
+                ok: false,
+                status: 401,
+                code: 'AUTH_ERROR',
+                fatal: true,
+                retryable: false,
+                error: 'DeepSeek 返回 401（认证失败，请检查 API Key）'
+              });
+            }
+            if (MODE === 'multi-partial') {
+              return Promise.resolve({ ok: true, answer: [0, 1], reason: '多选测试答案' });
+            }
+            if (MODE === 'stop-answer') {
+              setTimeout(() => runButton().click(), 50);
+              return new Promise((resolve) => setTimeout(() => resolve({ ok: true, answer: [1] }), 650));
+            }
+            if (msg.payload.type === 'discuss') {
+              window.__discussAiCalls++;
+              return Promise.resolve({
+                ok: true,
+                answer: '看外壳上的极性标记，铝电解电容负极一侧有条色带，贴片电容一般没有极性。'
+              });
+            }
+            const q = String(msg.payload.question || '');
+            if (msg.payload.type === 'essay') {
+              window.__essayCalls++;
+              window.__essayPayload = msg.payload;
+              if (REFUSE) {
+                return Promise.resolve({
+                  ok: true,
+                  answer: '题干中只有平台的操作提示，没有实际的题目内容，无法作答。请补充真正的题目或问题描述后再提交。',
+                  reason: '题干里没有题目'
+                });
+              }
+              return Promise.resolve({
+                ok: true,
+                answer: ECHO ? q : ESSAY_MATH ? 'T = min(X_1, X_2, X_3)。\nF_T(t) = 1 - e^(-3λt)，t ≥ 0。\n当 t < 0 时，F_T(t) = 0。' : '1/2',
+                reason: '作业题测试答案'
+              });
+            }
+            if (Array.isArray(msg.payload.images) && msg.payload.images.length) {
+              window.__lastImagePayload = msg.payload;
+              return Promise.resolve({ ok: true, answer: [2], reason: '图片题测试答案' });
+            }
+            if (q.includes('单位') && msg.payload.type === 'fill') {
+              if (PARTIAL || STUCK) return Promise.resolve({ ok: false, error: '模拟请求超时' });
+              return Promise.resolve({ ok: true, answers: ['欧姆'], reason: '测试用固定答案' });
+            }
+            return Promise.resolve({ ok: true, answer: [1], reason: '测试用固定答案' });
+          }
+          return Promise.resolve({ ok: true });
+        },
+        onMessage: { addListener: (listener) => { contentMessage = listener; } }
+      },
+      storage: {
+        local: {
+          get: () => Promise.resolve({}),
+          set: () => Promise.resolve()
+        }
+      }
+    };
+
+    // ---- 讨论区：点「发表回复」后清空编辑器、更新回复数 ----
+    document.querySelector('.j-edit-btn').addEventListener('click', () => {
+      window.__publishClicks++;
+      document.querySelector('#discuss [contenteditable]').innerHTML = '';
+      document.querySelector('#discuss .count').textContent = '共 24 个回复';
+      document
+        .querySelector('#discuss .replies')
+        .insertAdjacentHTML('afterbegin', '<div>用户B：看外壳上的色带。</div>');
+    });
+
+    // ---- 提交 → 二次确认 → 锁定 ----
+    let submitted = false;
+    let submittedAt = 0;
+
+    document.getElementById('submitBtn').addEventListener('click', () => {
+      window.__submitClicks++;
+      if (submitted) return;
+      if (MODE === 'submit-retry' && window.__submitClicks === 1) return;
+      if (MODE === 'stop-confirm') setTimeout(() => runButton().click(), 50);
+      setTimeout(() => {
+        const host = document.getElementById('modalHost');
+        host.innerHTML = `
+          <div class="ant-modal">
+            <div class="ant-modal-body">确定要提交吗？提交后不能修改。</div>
+            <button type="button" class="u-btn" id="cancelBtn">取消</button>
+            <button type="button" class="u-btn u-btn-primary" id="okBtn">确定</button>
+          </div>
+        `;
+        document.getElementById('okBtn').addEventListener('click', () => {
+          submitted = true;
+          submittedAt = Date.now();
+          host.innerHTML = '';
+
+          if (ESSAY) {
+            const toast = document.createElement('div');
+            toast.id = 'toast';
+            toast.textContent = '提交成功';
+            document.body.appendChild(toast);
+            return;
+          }
+
+          document.querySelectorAll('.u-questionItem input').forEach((el) => (el.disabled = true));
+          const info = document.createElement('p');
+          info.textContent = '正确答案：电阻';
+          document.getElementById('q1').appendChild(info);
+
+          const replay = document.createElement('a');
+          replay.className = 'u-btn j-replay';
+          replay.textContent = '重做';
+          replay.addEventListener('click', () => {
+            window.__replayClicks++;
+          });
+          document.getElementById('q1').appendChild(replay);
+        });
+      }, 800);
+    });
+  </script>
+
+  <script src="../shared/config.js"></script>
+  <script src="../content/probe-core.js"></script>
+  <script src="../content/panel-ui.js"></script>
+  <script src="../content/quiz-engine.js"></script>
+  <script src="../content/content.js"></script>
+
+  <script>
+    (function () {
+      const resultEl = document.getElementById('result');
+      const publishResult = (lines) => {
+        const failed = lines.filter((l) => l.startsWith('✘')).length;
+        const passed = lines.length - failed;
+        resultEl.textContent = lines.join('\n') + `\n\n合计：${passed} 通过，${failed} 失败`;
+        resultEl.className = failed ? 'fail' : 'pass';
+        resultEl.dataset.done = '1';
+        resultEl.dataset.pass = String(passed);
+        resultEl.dataset.fail = String(failed);
+        window.__harnessDone = true;
+      };
+
+      if (window.__invalidMode) {
+        publishResult([`✘ 未知测试模式：?mode=${MODE}`]);
+        return;
+      }
+
+      const startedAt = Date.now();
+      const HARD_TIMEOUT_MS = 20000;
+
+      // 启动扩展面板
+      setTimeout(() => {
+        const host = document.getElementById('__mooc_helper_host__');
+        if (!host || !host.shadowRoot) {
+          publishResult(['✘ 面板没有挂载']);
+          return;
+        }
+        host.shadowRoot.getElementById('run').click();
+      }, 300);
+
+      function isSettled() {
+        const elapsed = Date.now() - startedAt;
+        if (elapsed < 900) return false;
+
+        const shadow = panelShadow();
+        if (!shadow) return false;
+        const action = shadow.getElementById('action')?.textContent || '';
+        const panelLogs = shadow.getElementById('logs')?.textContent || '';
+        const running = isPanelRunning();
+        const checked = document.querySelector('#q1 input[value="b"]');
+
+        if (MODE === 'blocked-video') return /浏览器拦截.*手动/.test(action);
+        if (MODE === 'attachment') return !running && /上传附件/.test(action);
+        if (MODE === 'url-catalog') return catalogNextClicked === true;
+        if (MODE === 'video-quiz') return videoContinueClicks === 2 && window.__aiCalls === 2;
+        if (MODE === 'stop-answer') return !running && window.__aiCalls === 1 && elapsed >= 1800;
+        if (MODE === 'stop-confirm') return !running && !!document.getElementById('okBtn') && elapsed >= 2200;
+        if (MODE === 'manual-submit') return !!checked?.checked && /手动提交/.test(action) && elapsed >= 3200;
+        if (MODE === 'bad-stem') return !!checked?.checked && panelLogs.includes('这一页还有') && elapsed >= 3500;
+        if (MODE === 'draft') return submitted && panelLogs.includes('提交成功');
+        if (MODE === 'submit-retry') return submitted && window.__submitClicks >= 2 && panelLogs.includes('提交成功');
+        if (MODE === 'spa-video-reuse') return skippedUnit2 || (unit2Played && sawWaitingAction && elapsed >= 4500);
+        if (MODE === 'fatal-auth') return !running && window.__aiCalls >= 1 && elapsed >= 1500;
+        if (MODE === 'multi-partial') return !running && labelFallbackClicks >= 2;
+        if (MODE === 'dropdown-nav') return enteredCh2Unit1 === true;
+        if (MODE === 'modal-unmount') return !document.getElementById('unmountModal') && panelLogs.includes('提交成功');
+        if (DISCUSS) return window.__publishClicks === 1 && panelLogs.includes('讨论回复已发布') && elapsed >= 3200;
+        if (STUCK) return !running && panelLogs.includes('先不翻页');
+        if (IMAGE) return !!document.getElementById('q3c')?.checked && elapsed >= 2200;
+        if (ESSAY) return submitted && panelLogs.includes('提交成功');
+        if (ECHO) return !running && panelLogs.includes('题干原样抄回来');
+        if (REFUSE) return !running && panelLogs.includes('AI 没答题');
+        if (PARTIAL) return !running && panelLogs.includes('没填上答案');
+
+        // default / stale-toast：提交后多留 800ms 确认不会误点「重做」
+        return submitted && panelLogs.includes('提交成功') && Date.now() - submittedAt >= 800;
+      }
+
+      function finish() {
+        const lines = [];
+        const check = (name, cond) => lines.push((cond ? '✔ ' : '✘ ') + name);
+
+        const shadow = panelShadow();
+        const checked = document.querySelector('#q1 input[value="b"]');
+        const panelLogs = shadow?.getElementById('logs')?.textContent || '';
+        const action = shadow?.getElementById('action')?.textContent || '';
+        const diag = shadow?.getElementById('diag')?.textContent || '';
+
+        check('面板已挂载', !!document.getElementById('__mooc_helper_host__'));
+        check('面板日志没有「循环异常」', !panelLogs.includes('循环异常'));
+
+        if (MODE === 'blocked-video') {
+          check('自动播放被拦截时提示手动播放', /浏览器拦截.*手动/.test(action));
+        } else if (MODE === 'attachment') {
+          check('纯附件题直接停下并提示手动上传', /上传附件/.test(action) && window.__aiCalls === 0);
+          check('没有触发自动提交', window.__submitClicks === 0);
+        } else if (MODE === 'url-catalog') {
+          check('目录无 current 类时按地址栏 cid 识别并切到下一节', catalogNextClicked === true);
+        } else if (MODE === 'video-quiz') {
+          check('同一视频内的两次随堂弹题都被作答', window.__aiCalls === 2 && videoPopupCount === 2);
+          check('两次弹题交完后均自动点掉「继续播放」', videoContinueClicks === 2);
+        } else if (MODE === 'spa-video-reuse') {
+          check('第一节视频播完自动切换到第二节', unit2Entered === true);
+          check('复用残留 ended=true 的 <video> 时等待新媒体加载，未误跳第三节', sawWaitingAction === true && skippedUnit2 === false);
+          check('新视频 loadstart 后正常恢复播放', unit2Played === true);
+        } else if (MODE === 'fatal-auth') {
+          check('401 致命错误立即中止，不重复 3 次重试', window.__aiCalls === 1);
+          check('面板已自动停止运行', !isPanelRunning());
+          check('面板诊断或日志显示 401 认证失败', /401|认证失败/.test(diag + action + panelLogs));
+          check('未触发自动提交', window.__submitClicks === 0);
+        } else if (MODE === 'multi-partial') {
+          const f1 = document.getElementById('mpf1');
+          const f2 = document.getElementById('mpf2');
+          const p1 = document.getElementById('mpp1');
+          const p2 = document.getElementById('mpp2');
+          check('直接 click 被拦时通过可见 <label> 点击回退完成勾选', !!f1?.checked && !!f2?.checked && labelFallbackClicks >= 2);
+          check('只勾中 1/2 选项的多选题不被当作已完成提交', !!p1?.checked && !p2?.checked && window.__submitClicks === 0);
+          check('半填失败后日志有提示并停止运行', !isPanelRunning() && /没变成选中状态|没填上答案/.test(panelLogs));
+        } else if (MODE === 'dropdown-nav') {
+          check('地址栏同时含 id 与 cid 时优先按 cid 定位末节', wrongIdUnitClicked === false);
+          check('展开章下拉前先收起节下拉', lessonClosedBeforeChapterOpen === true);
+          check('结构化 .j-up 下拉支持非中文标题并切换至下一章', chapterSwitched === true);
+          check('切章后等待目录刷新并进入第一章首节', enteredCh2Unit1 === true);
+        } else if (MODE === 'modal-unmount') {
+          check('测验弹窗提交后整块卸载仍确认提交成功', !document.getElementById('unmountModal') && window.__submitClicks === 1 && window.__aiCalls === 1);
+          check('面板记录「提交成功」且无误报', panelLogs.includes('提交成功') && !panelLogs.includes('没检测到提交结果'));
+        } else if (MODE === 'stop-answer') {
+          check('停止后忽略在途的模型答案', !checked.checked && window.__aiCalls === 1);
+          check('停止后没有提交', window.__submitClicks === 0);
+        } else if (MODE === 'stop-confirm') {
+          check('停止后没有继续点击确认弹窗', window.__submitClicks === 1 && !submitted && !!document.getElementById('okBtn'));
+        } else if (MODE === 'manual-submit') {
+          check('已填完但尚未手动提交时不翻页', checked.checked && window.__submitClicks === 0 && nextClicks === 0);
+          check('面板明确提示等待手动提交', /手动提交/.test(action));
+        } else if (MODE === 'bad-stem') {
+          check('有真实题块解析失败时不提交其余答案', checked.checked && window.__submitClicks === 0);
+        } else if (MODE === 'draft') {
+          check('保留已有选择，模型只回答空题', document.querySelector('#q1 input[value="a"]').checked && window.__aiCalls === 1);
+        } else if (MODE === 'submit-retry') {
+          check('首轮提交无反馈后重试，且不重新作答', submitted && window.__submitClicks === 2 && window.__aiCalls === 2);
+        } else if (DISCUSS) {
+          const ed = document.querySelector('#discuss [contenteditable]');
+          check('讨论题只问了 AI 一次', window.__discussAiCalls === 1);
+          check('只读讨论题面保留原文', document.querySelector('#discuss .topic').textContent.includes('正负极'));
+          check('只点了一次「发表回复」', window.__publishClicks === 1);
+          check('发表后编辑器被清空', !ed || !ed.innerText.trim());
+          check('日志提示「讨论回复已发布」', panelLogs.includes('讨论回复已发布'));
+          check('杂项控件没有被当成一道题', !panelLogs.includes('跳过'));
+          check('杂项控件保持原样且没有额外调用模型',
+            !document.getElementById('anonymous').checked && !document.querySelector('#stray-fill input').value &&
+            window.__aiCalls === window.__discussAiCalls);
+          check('没有因为杂项控件停摆', !panelLogs.includes('始终没完成'));
+        } else if (STUCK) {
+          check('有题没答上时没有翻页到「全部刷完」', !panelLogs.includes('全部刷完'));
+          check('日志提示了「先不翻页」', panelLogs.includes('先不翻页'));
+        } else if (IMAGE) {
+          const info = window.__lastImagePayload;
+          const picked = document.getElementById('q3c');
+          check('图片题解析出 4 个带图选项', !!info && info.options.length === 4);
+          check('题干图加四张选项图都发了出去', !!info && info.images.length === 5);
+          check('图片按「题干 / A / B / C / D」标注', !!info && info.images[0].label === '题干图片' && info.images[4].label === '选项 D');
+          check('题干没混进题号和分值', !!info && !/得分|5分|单选/.test(info.question));
+          check('选中了 C 项', !!picked && picked.checked);
+        } else if (ESSAY) {
+          const editor = document.querySelector('#q4 .ql-editor');
+          const toolbarInput = document.querySelector('#q4 .toolbar-input');
+          check('主观题识别为简答并只问了一次 AI', window.__essayCalls === 1);
+          if (ESSAY_MATH) {
+            check('指数显示为上标', editor?.querySelector('sup')?.textContent === '-3λt');
+            const subscripts = [...editor.querySelectorAll('sub')].map((node) => node.textContent);
+            check('变量下标显示为下标', subscripts.join(',') === '1,2,3,T,T');
+            check('公式分行，且不等号和正文正确保留',
+              editor.innerText.trim().split(/\n+/).join('\n') ===
+                'T = min(X1, X2, X3)。\nFT(t) = 1 - e-3λt，t ≥ 0。\n当 t < 0 时，FT(t) = 0。');
+          } else {
+            check('答案真的写进了富文本编辑器', !!editor && editor.innerText.trim() === '1/2');
+          }
+          check('没有把工具栏的隐藏输入框当答题位', !!toolbarInput && !toolbarInput.value);
+          check(
+            '题干没混进工具栏和上传附件说明',
+            !!window.__essayPayload && !/默认字号|上传附件|100M/.test(window.__essayPayload.question)
+          );
+          check(
+            '题干里留着真正的题目',
+            !!window.__essayPayload && window.__essayPayload.question.includes('设随机变量')
+          );
+          check(
+            '工具栏的图标没被当成题干图片',
+            !!window.__essayPayload && window.__essayPayload.images.length === 0
+          );
+          check('提交成功被识别', panelLogs.includes('提交成功'));
+        } else if (ECHO) {
+          const editor = document.querySelector('#q4 .ql-editor');
+          check('题干没有被当成答案写进答题框', !!editor && !editor.innerText.trim());
+          check('工具栏隐藏输入框也没被填', !document.querySelector('#q4 .toolbar-input').value);
+          check('日志点明了「把题干原样抄回来」', panelLogs.includes('题干原样抄回来'));
+          check('只问了一次就放弃，没有反复重问', window.__essayCalls === 1);
+          check('没有拿这堆文字去点提交', window.__submitClicks === 0);
+        } else if (REFUSE) {
+          const editor = document.querySelector('#q4 .ql-editor');
+          check('模型的「无法作答」解释没被写进答题框', !!editor && !editor.innerText.trim());
+          check('日志点明了 AI 没答题', panelLogs.includes('AI 没答题'));
+          check('只问了一次就放弃', window.__essayCalls === 1);
+          check('没有拿这段解释去点提交', window.__submitClicks === 0);
+        } else if (PARTIAL) {
+          check('两道题都问过 AI', window.__aiCalls >= 2);
+          check('失败的那道最多问 3 次就停', window.__aiCalls <= 5);
+          check('第一道题正常作答', !!checked && checked.checked);
+          check('有题没填上时没有点提交', window.__submitClicks === 0);
+          check('日志提示「没填上答案」', panelLogs.includes('没填上答案'));
+        } else {
+          const blank = document.querySelector('#q2 input');
+          check('两道题都问了 AI', window.__aiCalls === 2);
+          check('选中了「电阻」这一项', !!checked && checked.checked);
+          check('填空题的值真的进到了输入框', blank && blank.value === '欧姆');
+          check('二次确认弹窗被点掉', submitted === true);
+          check('提交后输入框被锁定', [...document.querySelectorAll('.u-questionItem input')].every((el) => el.disabled));
+          check('面板日志出现「提交成功」', panelLogs.includes('提交成功'));
+          check('没有误点「重做」把刚做完的题重开', window.__replayClicks === 0);
+        }
+
+        publishResult(lines);
+      }
+
+      const pollTimer = setInterval(() => {
+        if (isSettled() || Date.now() - startedAt >= HARD_TIMEOUT_MS) {
+          clearInterval(pollTimer);
+          finish();
+        }
+      }, 250);
+    })();
+  </script>
+</body>
+</html>
